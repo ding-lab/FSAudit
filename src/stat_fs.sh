@@ -106,6 +106,8 @@ if [ -z $OUT_FN ]; then
     call_find_stat $ROOT_DIR 
 elif [ -z $DO_GZ ]; then
     call_find_stat $ROOT_DIR > $OUT_FN
+    >&2 echo Checking $OUT_FN for weird filenames and missing columns
+    cat $OUT_FN | awk 'BEGIN{FS="\t"}{if (NF != 8) print}' > "/dev/stderr"
 else
     call_find_stat $ROOT_DIR | gzip > $OUT_FN
     >&2 echo Checking $OUT_FN for weird filenames and missing columns
