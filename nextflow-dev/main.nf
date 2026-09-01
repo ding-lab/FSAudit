@@ -63,7 +63,27 @@ process parse_dirs {
     """
 }
 
-// TODO: pass N_parallel as a parameter
+process parse_dirs_delta {
+    label 'python3himem'
+    publishDir "./results", pattern: "ownerlist.tsv"
+
+    input:
+    path dirlist
+    path filelist
+    path filelist_past
+
+    output:
+    path "dirmap3-delta.tsv.gz", emit: delta_dirmap_all
+    path "ownerlist.tsv", emit: delta_ownerlist
+    path "dirmap3-delta-*.tsv.gz", emit: delta_dirmap_user
+
+    shell:
+    '''
+    # CMD="python3 src/make_dir_map_tree.py $EXCLUDE_PRIMARY -U $OUT_OWNER -e $DIRLIST -f $FILELIST $FILELIST_PREVIOUS -o $OUT $ROOT"
+    make_dir_map_tree.py -u -U ownerlist.tsv -e !{dirlist} -f !{filelist} -o dirmap3-delta.tsv.gz -R storage1 -F !{filelist_past}
+    '''
+}
+
 process evaluate_md5_parallel {
     label 'dailybox'
     input:
@@ -72,10 +92,14 @@ process evaluate_md5_parallel {
 
     output:
     path "md5-raw.txt"
+
+    // testing to make sure file exists before writing
+    // making sure that md5sum doesn't report error even if file does not exist (in case it was deleted after worklist created)
     shell:
     '''
-    zcat !{filelist} | awk 'BEGIN{FS="\\t";OFS="\\t"}{if ($6 ~ /large/ && $5 == "." ) print}' > md5-worklist.tsv
-    cat md5-worklist.tsv | cut -f 1 | xargs -I "{}" -n 1 -P !{N_parallel} md5sum "{}" > md5-raw.txt
+    zcat !{filelist} | awk 'BEGIN{FS="\\t";OFS="\\t"}{if ($6 ~ /large/ && $5 == "." && system("test -f " $1) == 0) print}' > md5-worklist.tsv
+
+    cat md5-worklist.tsv | cut -f 1 | xargs -I "{}" -n 1 -P !{N_parallel} sh -c "md5sum {} || true" > md5-raw.txt
     '''
 }
 
@@ -149,18 +173,29 @@ process make_dirtree_user {
 workflow {
 //    rawstat = stat_filesystem(params.target_fs)
 
-/*
+
     rawstat = Channel.fromPath("/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev/work/a2/fc982a3ad239be1d20bb8c56b2f79d/rawstat.tsv.gz")
     filelist_A = make_filelist(rawstat, file(params.primary_list), file(params.past_md5_fl))
+/*
     dirlist = make_dirlist(rawstat)
 
     parse_dirs(dirlist, filelist_A)
     make_dirtree(parse_dirs.out.dirmap_all, params.dm3_all_lim)
     make_dirtree_user(parse_dirs.out.dirmap_user.collect(), parse_dirs.out.ownerlist, params.dm3_all_lim)
 */
-    filelist_A = Channel.fromPath("/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev/work/fa/6982e4b7ad93277ae15e7e9dad60cb/filelist.tsv.gz")
+
+// testing delta_dirs with full dataset
+
+    dirlist = Channel.fromPath("/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev/work/f9/c25926073482a1beb030b3e423a8d6/dirlist.tsv.gz")
+    filelist_dd = Channel.fromPath(params.past_fl)
+
+    parse_dirs_delta(dirlist, filelist_A, filelist_dd)
+
     md5 = evaluate_md5_parallel(filelist_A, params.n_parallel_md5)
+ */
+    md5 = Channel.fromPath("/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev/work/a1/f1d29e23790fb940c3fb6c7b98ae4a/md5-raw.txt")
     update_filelist(md5, filelist_A)
+  
 }
 
 

@@ -187,7 +187,7 @@ def main():
     parser = OptionParser(usage_text, version="$Revision: 1.2 $")
     parser.add_option("-e", dest="dirlist", help="List of directories")
     parser.add_option("-f", dest="filelist", help="List of files")
-    parser.add_option("-F", dest="delta_filelist", help="List of files to subtract from filelist")
+    parser.add_option("-F", dest="delta_filelist", help="Previous filelist to subtract from current one")
     parser.add_option("-o", dest="outfn", default="stdout", help="Output filename")
     parser.add_option("-u", dest="by_owner", action="store_true", help="Retain statistics for per-user dirmaps, and write them out ")
     parser.add_option("-p", dest="exclude_primary", action="store_true", help="Exclude files which contain a \"primary\" tag")
