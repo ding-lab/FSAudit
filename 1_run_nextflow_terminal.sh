@@ -1,7 +1,12 @@
+source config.sh
+
 NF="main.nf"
 #CONFIG="nextflow-demo.config"
 CONFIG="nextflow-FSAudit.config"
-OUTD="/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev"
+
+# OUTD is now defined in config.sh
+# OUTD="/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev"
+
 OUTD_W="$OUTD/work"
 OUTD_R="$OUTD/results"
 mkdir -p $OUTD_W
@@ -25,16 +30,4 @@ NF_ARGS="-w $OUTD_W --outdir $OUTD_R"
 # IMPORTANT - maintain the line continuation after LSF_DOCKER_VOLUMES ( \ )
 
 LSF_DOCKER_VOLUMES="/scratch1/fs1/ris:/scratch1/fs1/ris /storage1/fs1/m.wyczalkowski/Active:/storage1/fs1/m.wyczalkowski/Active /storage1/fs1/dinglab/Active:/storage1/fs1/dinglab/Active" \
-thpc-batch $LSF_ARGS bash -c "nextflow run $NF -c $CONFIG $NF_ARGS $@"
-
-# simple one-liner
-# LSF_DOCKER_VOLUMES="/scratch1/fs1/ris:/scratch1/fs1/ris" thpc-terminal bash -c "nextflow -v help"
-
-# -m compute1-exec-135.ris.wustl.edu
-
-#thpc-terminal bash -c "nextflow run $NF -c $CONFIG -w $OUTD_W -output-dir $OUTD_R $@"
-#eval $CMD
-#thpc-terminal bash -c "nextflow run $NF -c $CONFIG --outdir $OUTD $@"
-
-
-
+thpc-terminal $LSF_ARGS bash -c "nextflow run $NF -c $CONFIG $NF_ARGS $@"

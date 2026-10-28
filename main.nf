@@ -172,28 +172,17 @@ process make_dirtree_user {
 
 
 workflow {
-//    rawstat = stat_filesystem(params.target_fs)
+    rawstat = stat_filesystem(params.target_fs)
 
-
-/*
-    rawstat = Channel.fromPath("/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev/work/a2/fc982a3ad239be1d20bb8c56b2f79d/rawstat.tsv.gz")
     filelist_A = make_filelist(rawstat, file(params.primary_list), file(params.past_md5_fl))
     dirlist = make_dirlist(rawstat)
 
     parse_dirs(dirlist, filelist_A)
     make_dirtree(parse_dirs.out.dirmap_all, params.dm3_all_lim)
     make_dirtree_user(parse_dirs.out.dirmap_user.collect(), parse_dirs.out.ownerlist, params.dm3_all_lim)
-*/
 
-// testing delta_dirs with full dataset
 
-    dirlist = Channel.fromPath("/rdcw/fs2/home1/Active/home/m.wyczalkowski/Projects/FSAudit/dinglab.20260713-dev/dev-data/dat/DEV-100.dirlist-B.tsv.gz")
-    filelist = Channel.fromPath("/rdcw/fs2/home1/Active/home/m.wyczalkowski/Projects/FSAudit/dinglab.20260713-dev/dev-data/dat/DEV-100.filelist-B.tsv.gz")
-
-    dirlist_dd =  Channel.fromPath("/rdcw/fs2/home1/Active/home/m.wyczalkowski/Projects/FSAudit/dinglab.20260713-dev/dev-data/dat/DEV-100.dirlist-A.tsv.gz")
-    filelist_dd = Channel.fromPath("/rdcw/fs2/home1/Active/home/m.wyczalkowski/Projects/FSAudit/dinglab.20260713-dev/dev-data/dat/DEV-100.filelist-A.tsv.gz")
-
-    parse_dirs_delta(dirlist, filelist, dirlist_dd, filelist_dd)
+    // parse_dirs_delta(dirlist, filelist, dirlist_dd, filelist_dd)
 
 /* 
     md5 = evaluate_md5_parallel(filelist_A, params.n_parallel_md5)
