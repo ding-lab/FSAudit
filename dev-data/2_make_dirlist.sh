@@ -1,8 +1,8 @@
-source ../config.sh
-DEV_RUN_NAME="DEV-1K"
+DEV_RUN_NAME="DEV-100"
 
-FILELIST="$OUTD/${DEV_RUN_NAME}.filelistA.tsv"
-DIRLIST="$OUTD/${DEV_RUN_NAME}.dirlist.tsv"
+OUTD="dat"
+FILELIST="$OUTD/${DEV_RUN_NAME}.filelist-B.tsv"
+DIRLIST="$OUTD/${DEV_RUN_NAME}.dirlist-B.tsv"
 
 >&2 echo Reading $FILELIST
 

@@ -70,6 +70,7 @@ process parse_dirs_delta {
     input:
     path dirlist
     path filelist
+    path dirlist_past
     path filelist_past
 
     output:
@@ -80,7 +81,7 @@ process parse_dirs_delta {
     shell:
     '''
     # CMD="python3 src/make_dir_map_tree.py $EXCLUDE_PRIMARY -U $OUT_OWNER -e $DIRLIST -f $FILELIST $FILELIST_PREVIOUS -o $OUT $ROOT"
-    make_dir_map_tree.py -u -U ownerlist.tsv -e !{dirlist} -f !{filelist} -o dirmap3-delta.tsv.gz -R storage1 -F !{filelist_past}
+    make_dir_map_tree.py -u -U ownerlist.tsv -e !{dirlist} -f !{filelist} -o dirmap3-delta.tsv.gz -R storage1 -F !{filelist_past} -E !{dirlist_past}
     '''
 }
 
@@ -174,9 +175,9 @@ workflow {
 //    rawstat = stat_filesystem(params.target_fs)
 
 
+/*
     rawstat = Channel.fromPath("/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev/work/a2/fc982a3ad239be1d20bb8c56b2f79d/rawstat.tsv.gz")
     filelist_A = make_filelist(rawstat, file(params.primary_list), file(params.past_md5_fl))
-/*
     dirlist = make_dirlist(rawstat)
 
     parse_dirs(dirlist, filelist_A)
@@ -186,16 +187,19 @@ workflow {
 
 // testing delta_dirs with full dataset
 
-    dirlist = Channel.fromPath("/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev/work/f9/c25926073482a1beb030b3e423a8d6/dirlist.tsv.gz")
-    filelist_dd = Channel.fromPath(params.past_fl)
+    dirlist = Channel.fromPath("/rdcw/fs2/home1/Active/home/m.wyczalkowski/Projects/FSAudit/dinglab.20260713-dev/dev-data/dat/DEV-100.dirlist-B.tsv.gz")
+    filelist = Channel.fromPath("/rdcw/fs2/home1/Active/home/m.wyczalkowski/Projects/FSAudit/dinglab.20260713-dev/dev-data/dat/DEV-100.filelist-B.tsv.gz")
 
-    parse_dirs_delta(dirlist, filelist_A, filelist_dd)
+    dirlist_dd =  Channel.fromPath("/rdcw/fs2/home1/Active/home/m.wyczalkowski/Projects/FSAudit/dinglab.20260713-dev/dev-data/dat/DEV-100.dirlist-A.tsv.gz")
+    filelist_dd = Channel.fromPath("/rdcw/fs2/home1/Active/home/m.wyczalkowski/Projects/FSAudit/dinglab.20260713-dev/dev-data/dat/DEV-100.filelist-A.tsv.gz")
 
+    parse_dirs_delta(dirlist, filelist, dirlist_dd, filelist_dd)
+
+/* 
     md5 = evaluate_md5_parallel(filelist_A, params.n_parallel_md5)
- */
     md5 = Channel.fromPath("/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev/work/a1/f1d29e23790fb940c3fb6c7b98ae4a/md5-raw.txt")
     update_filelist(md5, filelist_A)
-  
+*/  
 }
 
 

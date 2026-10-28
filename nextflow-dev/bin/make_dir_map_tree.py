@@ -42,9 +42,8 @@ def add_file_to_tree(filepath, filesize, owner_name, root, resolver, walker, is_
     except anytree.resolver.ResolverError:  
         # this can happen for several reasons, though most invalid filepaths should be caught upstream
         # if this comes up, may need to run this with create a root node if they are not all the same
-        else:
-            eprint("ERROR: path, dirpath, size, root = %s, %s, %d, %s" % (filepath, dirpath, filesize, root))
-            raise
+        eprint("ERROR: path, dirpath, size, root = %s, %s, %d, %s" % (filepath, dirpath, filesize, root))
+        raise
 
     # https://anytree.readthedocs.io/en/stable/api/anytree.walker.html
     for n in walker.walk(root, leaf)[2]:
@@ -187,6 +186,7 @@ def main():
     parser.add_option("-e", dest="dirlist", help="List of directories")
     parser.add_option("-f", dest="filelist", help="List of files")
     parser.add_option("-F", dest="delta_filelist", help="Previous filelist to subtract from current one")
+    parser.add_option("-E", dest="delta_dirlist", help="Previous dirlist to subtract from current one")
     parser.add_option("-o", dest="outfn", default="stdout", help="Output filename")
     parser.add_option("-u", dest="by_owner", action="store_true", help="Retain statistics for per-user dirmaps, and write them out ")
     parser.add_option("-p", dest="exclude_primary", action="store_true", help="Exclude files which contain a \"primary\" tag")
@@ -208,6 +208,9 @@ def main():
     rootNode = anytree.Node(options.root_node, dirsize=0, dirsize_user={})
     eprint("[%s] Making dirlist from %s" % (datetime.datetime.now(), options.dirlist))
     make_dirtree(options.dirlist, rootNode, options.append_root)
+    if options.delta_dirlist:
+        eprint("[%s] Adding files from delta dirlist %s" % (datetime.datetime.now(), options.delta_dirlist))
+        make_dirtree(options.delta_dirlist, rootNode, options.append_root)
 
     parse_files(options.filelist, options.delta_filelist, rootNode, options.append_root, options.by_owner, options.exclude_primary)
 
