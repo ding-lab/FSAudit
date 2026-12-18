@@ -1,8 +1,8 @@
 source config.sh
 
-NF="main.nf"
+NF="test.nf"
 #CONFIG="nextflow-demo.config"
-CONFIG="nextflow-FSAudit.config"
+CONFIG="config-dat/nextflow-FSAudit.config"
 
 # OUTD is now defined in config.sh
 # OUTD="/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev"
@@ -13,7 +13,7 @@ mkdir -p $OUTD_W
 mkdir -p $OUTD_R
 
 # this is good for testing on one particular machine, so the docker images don't load so long.  Not recommended for production
-# LSF_ARGS="-m compute1-exec-135.ris.wustl.edu"
+LSF_ARGS="-m compute1-exec-130.ris.wustl.edu"
 
 # defining queue both here and in the nextflow configuration file.  Want to avoid 24 hour limit on jobs in general-interactive
 #LSF_ARGS="-q dinglab"

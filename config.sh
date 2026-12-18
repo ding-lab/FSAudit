@@ -1,12 +1,10 @@
-DATESTAMP="20261028"
+DATESTAMP="20261203"
 
 #
 # dinglab
 #
 PROJECT_NAME="dinglab"
-VOL_PATH="/storage1/fs1/dinglab/Active"
 OUTD_BASE="/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit"
-PAST_MD5_FL="/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260204/dinglab.20260204.filelistB-large.tsv.gz"
 
 #
 # m.wyczalkowski
