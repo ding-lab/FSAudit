@@ -181,9 +181,6 @@ workflow {
     make_dirtree(parse_dirs.out.dirmap_all, params.dm3_all_lim)
     make_dirtree_user(parse_dirs.out.dirmap_user.collect(), parse_dirs.out.ownerlist, params.dm3_all_lim)
 
-
-    // parse_dirs_delta(dirlist, filelist, dirlist_dd, filelist_dd)
-
 /* 
     md5 = evaluate_md5_parallel(filelist_A, params.n_parallel_md5)
     md5 = Channel.fromPath("/storage1/fs1/m.wyczalkowski/Active/ProjectStorage/Analysis/FSAudit/dinglab.20260713-dev/work/a1/f1d29e23790fb940c3fb6c7b98ae4a/md5-raw.txt")
